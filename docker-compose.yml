@@ -1,0 +1,38 @@
+# =============================================================================
+# LaravelPDF - Docker Compose
+# =============================================================================
+
+services:
+  # ---------------------------------------------------------------------------
+  # PHP Development Environment
+  # ---------------------------------------------------------------------------
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: laravelpdf-dev
+    working_dir: /app
+    volumes:
+      # Mount source code for live editing
+      - ./src:/app/src
+      - ./tests:/app/tests
+      - ./examples:/app/examples
+      - ./config:/app/config
+      - ./phpunit.xml:/app/phpunit.xml
+      # Persist composer cache
+      - composer-cache:/root/.composer/cache
+      # Persist generated certificates
+      - certs-data:/app/tests/certs
+      # Output directory for generated PDFs
+      - ./output:/app/output
+    environment:
+      - PHP_MEMORY_LIMIT=256M
+      - COMPOSER_ALLOW_SUPERUSER=1
+    tty: true
+    stdin_open: true
+    # Keep container running
+    command: ["tail", "-f", "/dev/null"]
+
+volumes:
+  composer-cache:
+  certs-data:
